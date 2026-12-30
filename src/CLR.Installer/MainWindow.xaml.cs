@@ -1,6 +1,5 @@
 ﻿using System.Diagnostics;
 using System.IO;
-using System.IO.Compression;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Media.Animation;
@@ -9,10 +8,18 @@ namespace CLR.Installer;
 
 public partial class MainWindow : Window
 {
-    private const string DownloadUrl = "https://avok4dostudio.ru/files/CLR-Launcher-win-x64.zip";
-    private int _step = 0; // 0 welcome, 1 options, 2 install, 3 done
+    private const string DownloadUrl = "https://github.com/noespaes/CLR-Launcher/releases/latest/download/CLR.Launcher.exe";
+    private static readonly string LogPath = Path.Combine(Path.GetTempPath(), "CLRLauncherSetup.log");
+    private int _step = 0; // 0 welcome, 1 options, 2 install, 3 done (or error)
     private bool _installing;
+    private bool _failed;
     private string _installedExe = "";
+
+    private static void Log(string message)
+    {
+        try { File.AppendAllText(LogPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + message + "\n", System.Text.Encoding.UTF8); }
+        catch { }
+    }
 
     public MainWindow()
     {
@@ -51,11 +58,21 @@ public partial class MainWindow : Window
                 await InstallAsync();
                 break;
             case 3:
-                if (LaunchAfterCheck.IsChecked == true && File.Exists(_installedExe))
+                if (_failed)
                 {
-                    try { Process.Start(new ProcessStartInfo(_installedExe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(_installedExe) ?? "" }); } catch { }
+                    _failed = false;
+                    _step = 2;
+                    ShowStep();
+                    await InstallAsync();
                 }
-                Close();
+                else
+                {
+                    if (LaunchAfterCheck.IsChecked == true && File.Exists(_installedExe))
+                    {
+                        try { Process.Start(new ProcessStartInfo(_installedExe) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(_installedExe) ?? "" }); } catch { }
+                    }
+                    Close();
+                }
                 break;
         }
     }
@@ -89,7 +106,7 @@ public partial class MainWindow : Window
             case 2:
                 StepKicker.Text = "Шаг 3 из 3";
                 StepTitle.Text = "Установка";
-                StepSubtitle.Text = "Скачиваем и распаковываем CLR Launcher. Это займёт немного времени.";
+                StepSubtitle.Text = "Скачиваем CLR Launcher с официального релиза GitHub. Это займёт немного времени.";
                 PrimaryBtn.Content = "Установка...";
                 PrimaryBtn.IsEnabled = false;
                 BackBtn.Visibility = Visibility.Collapsed;
@@ -98,10 +115,10 @@ public partial class MainWindow : Window
                 BeginStoryboard((Storyboard)FindResource("SpinRing"));
                 break;
             case 3:
-                StepKicker.Text = "Готово";
-                StepTitle.Text = "Установка завершена";
-                StepSubtitle.Text = "CLR Launcher готов к запуску.";
-                PrimaryBtn.Content = LaunchAfterCheck.IsChecked == true ? "Запустить лаунчер" : "Закрыть";
+                StepKicker.Text = _failed ? "Ошибка" : "Готово";
+                StepTitle.Text = _failed ? "Установка не удалась" : "Установка завершена";
+                StepSubtitle.Text = _failed ? "Можно повторить попытку или скачать портативный exe вручную." : "CLR Launcher готов к запуску.";
+                PrimaryBtn.Content = _failed ? "Повторить" : (LaunchAfterCheck.IsChecked == true ? "Запустить лаунчер" : "Закрыть");
                 PrimaryBtn.IsEnabled = true;
                 LeftBadge.Text = "Можно играть";
                 ShowPanel(PanelDone);
@@ -132,48 +149,51 @@ public partial class MainWindow : Window
             bool makeDesktop = DesktopCheck.IsChecked == true;
             bool makeStartMenu = StartMenuCheck.IsChecked == true;
             bool launchAfter = LaunchAfterCheck.IsChecked == true;
+            Log($"START target={target} url={DownloadUrl}");
             Directory.CreateDirectory(target);
+            CloseRunningLauncherIn(target);
 
-            var localZip = Path.Combine(AppContext.BaseDirectory, "CLR-Launcher-win-x64.zip");
+            var localExe = Path.Combine(AppContext.BaseDirectory, "CLR.Launcher.exe");
+            _installedExe = Path.Combine(target, "CLR.Launcher.exe");
             for (int attempt = 1; attempt <= 3; attempt++)
             {
-                string zipPath = "";
-                bool tempZip = false;
+                string tempExe = "";
+                bool tempFile = false;
                 try
                 {
-                    if (File.Exists(localZip))
+                    if (File.Exists(localExe) && new FileInfo(localExe).Length > 1_000_000)
                     {
-                        zipPath = localZip;
-                        SetProgress(10, "Найден локальный пакет...", localZip);
-                        await Task.Delay(350);
+                        tempExe = localExe;
+                        SetProgress(10, "Найден локальный лаунчер...", localExe);
+                        await Task.Delay(300);
                     }
                     else
                     {
-                        zipPath = Path.Combine(Path.GetTempPath(), "CLR-Launcher-win-x64.zip");
-                        tempZip = true;
-                        await DownloadAsync(zipPath);
+                        tempExe = Path.Combine(Path.GetTempPath(), $"CLR.Launcher-{attempt}-{Guid.NewGuid():N}.exe");
+                        tempFile = true;
+                        await DownloadAsync(tempExe);
+                        Log($"DOWNLOAD OK attempt={attempt} bytes={new FileInfo(tempExe).Length}");
                     }
 
-                    SetProgress(72, "Распаковка лаунчера...", target);
-                    await Task.Run(() => ExtractZip(zipPath, target));
+                    if (new FileInfo(tempExe).Length < 1_000_000)
+                        throw new IOException("Скачанный CLR.Launcher.exe повреждён или слишком мал.");
+
+                    CloseRunningLauncherIn(target);
+                    SetProgress(78, "Установка лаунчера...", target);
+                    await Task.Run(() => File.Copy(tempExe, _installedExe, overwrite: true));
+                    Log($"INSTALL OK attempt={attempt} exe={_installedExe} bytes={new FileInfo(_installedExe).Length}");
                     break;
                 }
                 catch (Exception ex) when (attempt < 3)
                 {
+                    Log($"ATTEMPT {attempt} FAILED: {ex}");
                     SetProgress(0, "Повторная попытка...", ex.Message);
                     await Task.Delay(1200);
                 }
                 finally
                 {
-                    if (tempZip) try { File.Delete(zipPath); } catch { }
+                    if (tempFile) try { File.Delete(tempExe); } catch { }
                 }
-            }
-
-            _installedExe = Path.Combine(target, "CLR.Launcher.exe");
-            if (!File.Exists(_installedExe))
-            {
-                // fallback: find exe in extracted tree
-                _installedExe = Directory.GetFiles(target, "CLR.Launcher.exe", SearchOption.AllDirectories).FirstOrDefault() ?? _installedExe;
             }
 
             SetProgress(90, "Создание ярлыков...", "");
@@ -187,6 +207,7 @@ public partial class MainWindow : Window
                     TryCreateShortcut(Path.Combine(sm, "CLR Launcher.lnk"));
                 }
             });
+            Log("SHORTCUTS DONE");
 
             SetProgress(100, "Готово!", _installedExe);
             await Task.Delay(450);
@@ -196,13 +217,16 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            Log("ERROR: " + ex);
+            string msg = ex.GetType().Name + ": " + ex.Message;
             InstallStatus.Text = "Ошибка установки";
-            InstallDetail.Text = ex.Message;
-            PrimaryBtn.Content = "Закрыть";
+            InstallDetail.Text = msg + $"\n\nЛог: {LogPath}";
+            PrimaryBtn.Content = "Повторить";
             PrimaryBtn.IsEnabled = true;
             _step = 3;
+            _failed = true;
             _installedExe = "";
-            DoneText.Text = "Установка не завершена.\n\n" + ex.Message + "\n\nМожно скачать лаунчер вручную с avok4dostudio.ru.";
+            DoneText.Text = "Установка не завершена.\n\n" + msg + $"\n\nЛог: {LogPath}";
         }
         finally
         {
@@ -210,14 +234,35 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task DownloadAsync(string zipPath)
+    private static void CloseRunningLauncherIn(string target)
+    {
+        var full = Path.GetFullPath(target).TrimEnd('\\') + "\\";
+        try
+        {
+            foreach (var p in Process.GetProcessesByName("CLR.Launcher"))
+            {
+                try
+                {
+                    var path = p.MainModule?.FileName;
+                    if (!string.IsNullOrEmpty(path) && Path.GetFullPath(path).StartsWith(full, StringComparison.OrdinalIgnoreCase))
+                        p.Kill(true);
+                }
+                catch { }
+            }
+        }
+        catch { }
+    }
+
+    private async Task DownloadAsync(string destPath)
     {
         using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+        http.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("CLRLauncherSetup/1.0.2");
         using var resp = await http.GetAsync(DownloadUrl, HttpCompletionOption.ResponseHeadersRead);
         resp.EnsureSuccessStatusCode();
         var total = resp.Content.Headers.ContentLength ?? -1;
         await using var src = await resp.Content.ReadAsStreamAsync();
-        await using var dst = File.Create(zipPath);
+        await using var dst = File.Create(destPath);
         var buf = new byte[81920];
         long readTotal = 0;
         int read;
@@ -227,20 +272,14 @@ public partial class MainWindow : Window
             readTotal += read;
             if (total > 0)
             {
-                var pct = (int)(readTotal * 68 / total); // 0..68
+                var pct = (int)(readTotal * 74 / total); // 0..74
                 SetProgress(pct, "Скачивание CLR Launcher...", $"{readTotal / 1024 / 1024} МБ / {total / 1024 / 1024} МБ");
             }
             else
             {
-                SetProgress(Math.Min(60, (int)(readTotal / 1024 / 1024)), "Скачивание CLR Launcher...", $"{readTotal / 1024 / 1024} МБ");
+                SetProgress(Math.Min(65, (int)(readTotal / 1024 / 1024)), "Скачивание CLR Launcher...", $"{readTotal / 1024 / 1024} МБ");
             }
         }
-    }
-
-    private static void ExtractZip(string zipPath, string target)
-    {
-        // Overwrite only files from the package; never delete unrelated user files.
-        ZipFile.ExtractToDirectory(zipPath, target, overwriteFiles: true);
     }
 
     private void TryCreateShortcut(string shortcutPath)
