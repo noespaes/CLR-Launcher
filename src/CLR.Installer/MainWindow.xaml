@@ -1,0 +1,163 @@
+﻿<Window x:Class="CLR.Installer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Установка CLR Launcher" Height="560" Width="940" MinHeight="520" MinWidth="860"
+        WindowStartupLocation="CenterScreen" Background="#0B0F17" Icon="{x:Null}">
+    <Window.Resources>
+        <Storyboard x:Key="PulseGlow" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" From="0.25" To="0.75" Duration="0:0:2.2"/>
+            <DoubleAnimation Storyboard.TargetName="GlowScale" Storyboard.TargetProperty="ScaleX" From="1.0" To="1.12" Duration="0:0:2.2"/>
+            <DoubleAnimation Storyboard.TargetName="GlowScale" Storyboard.TargetProperty="ScaleY" From="1.0" To="1.12" Duration="0:0:2.2"/>
+        </Storyboard>
+        <Storyboard x:Key="FloatLogo" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetName="LogoTranslate" Storyboard.TargetProperty="Y" From="0" To="-8" Duration="0:0:2.8">
+                <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+        <Storyboard x:Key="SpinRing" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="RingRotate" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:2.4"/>
+        </Storyboard>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left branding -->
+        <Grid Grid.Column="0" Margin="0">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop x:Name="Gs1" Color="#121A33" Offset="0"/>
+                    <GradientStop x:Name="Gs2" Color="#1A1140" Offset="0.5"/>
+                    <GradientStop x:Name="Gs3" Color="#0D2238" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <Ellipse x:Name="Glow" Width="240" Height="240" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-40,0,0" Opacity="0.35">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#8A6CFF" Offset="0"/>
+                        <GradientStop Color="#2A7DFF" Offset="0.55"/>
+                        <GradientStop Color="#00121A33" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+                <Ellipse.RenderTransform>
+                    <ScaleTransform x:Name="GlowScale" ScaleX="1" ScaleY="1" CenterX="120" CenterY="120"/>
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24,-20,24,0">
+                <Grid Width="110" Height="110" HorizontalAlignment="Center">
+                    <Grid.RenderTransform>
+                        <TranslateTransform x:Name="LogoTranslate" Y="0"/>
+                    </Grid.RenderTransform>
+                    <Border CornerRadius="28" Background="#1F2942" BorderBrush="#6F8DFF" BorderThickness="1.5">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#7D5CFF" BlurRadius="30" ShadowDepth="0" Opacity="0.55"/>
+                        </Border.Effect>
+                        <TextBlock Text="C" FontSize="56" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-4,0,0"/>
+                    </Border>
+                </Grid>
+                <TextBlock Text="CLR LAUNCHER" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,22,0,0"/>
+                <TextBlock Text="avok4do studio" Foreground="#B9C8F5" FontSize="14" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                <Border Background="#1A2640" CornerRadius="999" Padding="14,7" HorizontalAlignment="Center" Margin="0,26,0,0">
+                    <TextBlock x:Name="LeftBadge" Text="Установка за минуту" Foreground="#D3DEFF" FontSize="12"/>
+                </Border>
+            </StackPanel>
+
+            <StackPanel VerticalAlignment="Bottom" Margin="28,0,28,28">
+                <TextBlock Text="• Ванила / Fabric / Forge / NeoForge" Foreground="#9FB0D8" FontSize="12" Margin="0,0,0,6"/>
+                <TextBlock Text="• Моды Modrinth + буст ФПС" Foreground="#9FB0D8" FontSize="12" Margin="0,0,0,6"/>
+                <TextBlock Text="• Аккаунт CLR, скин, друзья" Foreground="#9FB0D8" FontSize="12"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Right content -->
+        <Grid Grid.Column="1" Margin="34,28,34,28">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0">
+                <TextBlock x:Name="StepKicker" Text="Шаг 1 из 3" Foreground="#8FA7FF" FontSize="12" FontWeight="SemiBold"/>
+                <TextBlock x:Name="StepTitle" Text="Добро пожаловать" FontSize="32" FontWeight="Bold" Margin="0,6,0,0"/>
+                <TextBlock x:Name="StepSubtitle" Text="Красивый установщик CLR Launcher — лаунчера Minecraft от avok4do studio." Foreground="{StaticResource Muted}" FontSize="14" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            </StackPanel>
+
+            <Grid Grid.Row="1" Margin="0,24,0,18">
+                <!-- Welcome panel -->
+                <StackPanel x:Name="PanelWelcome">
+                    <Border Background="#151D30" CornerRadius="16" Padding="20" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Text="Что будет установлено" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="CLR Launcher — готовый лаунчер Minecraft с модами Modrinth, авто-установкой Fabric/Forge/NeoForge, бустом ФПС и аккаунтом CLR (скин, друзья, приглашения)." Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#151D30" CornerRadius="16" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="Аккаунт CLR" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="После установки лаунчер предложит создать аккаунт CLR. Его можно пропустить и играть офлайн — выбор всегда за вами." Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Options panel -->
+                <StackPanel x:Name="PanelOptions" Visibility="Collapsed" Opacity="0">
+                    <TextBlock Text="Папка установки" Foreground="{StaticResource Muted}" Margin="0,0,0,8"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBox x:Name="PathBox" FontSize="13" Padding="12,10" Background="#141C2E" Foreground="#F3F6FF" BorderBrush="#334060" BorderThickness="1"/>
+                        <Button Grid.Column="1" Content="Обзор..." Style="{StaticResource GhostBtn}" Margin="10,0,0,0" Padding="16,10" Click="Browse_Click"/>
+                    </Grid>
+                    <CheckBox x:Name="DesktopCheck" Content="Создать ярлык на рабочем столе" Foreground="#E8EEFF" IsChecked="True" Margin="0,18,0,0" FontSize="13"/>
+                    <CheckBox x:Name="StartMenuCheck" Content="Создать ярлык в меню Пуск" Foreground="#E8EEFF" IsChecked="True" Margin="0,10,0,0" FontSize="13"/>
+                    <CheckBox x:Name="LaunchAfterCheck" Content="Запустить CLR Launcher после установки" Foreground="#E8EEFF" IsChecked="True" Margin="0,10,0,0" FontSize="13"/>
+                    <Border Background="#151D30" CornerRadius="12" Padding="14" Margin="0,20,0,0">
+                        <TextBlock Text="Установщик скачает актуальную версию CLR Launcher с avok4dostudio.ru и распакует её в выбранную папку." Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Install panel -->
+                <StackPanel x:Name="PanelInstall" Visibility="Collapsed" Opacity="0" VerticalAlignment="Top">
+                    <Border Background="#151D30" CornerRadius="16" Padding="22">
+                        <StackPanel>
+                            <Grid Height="150" Margin="0,0,0,6">
+                                <Ellipse Width="120" Height="120" Stroke="#2B3A63" StrokeThickness="8"/>
+                                <Ellipse Width="120" Height="120" Stroke="#7D5CFF" StrokeThickness="8" StrokeDashArray="18 10" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform><RotateTransform x:Name="RingRotate" Angle="0"/></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <TextBlock x:Name="PercentText" Text="0%" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <ProgressBar x:Name="Progress" Height="10" Minimum="0" Maximum="100" Value="0" Background="#232D46" Foreground="#7D5CFF" BorderThickness="0"/>
+                            <TextBlock x:Name="InstallStatus" Text="Подготовка..." Foreground="#D6E1FF" FontSize="13" Margin="0,14,0,0" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="InstallDetail" Text="" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Done panel -->
+                <StackPanel x:Name="PanelDone" Visibility="Collapsed" Opacity="0" VerticalAlignment="Top">
+                    <Border Background="#151D30" CornerRadius="16" Padding="24">
+                        <StackPanel>
+                            <TextBlock Text="✓  Готово!" FontSize="28" FontWeight="Bold" Foreground="#8FF0BE"/>
+                            <TextBlock x:Name="DoneText" Text="CLR Launcher установлен." Foreground="#D6E1FF" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                            <Border Background="#10283A" CornerRadius="12" Padding="14" Margin="0,18,0,0">
+                                <TextBlock Text="При первом запуске лаунчер предложит создать аккаунт CLR (скин, друзья, приглашения). Можно пропустить и играть офлайн." Foreground="#BFE2FF" FontSize="12" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <DockPanel Grid.Row="2">
+                <TextBlock x:Name="FooterText" Text="avok4dostudio.ru" Foreground="#7E8BAE" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BackBtn" Content="Назад" Style="{StaticResource GhostBtn}" Margin="0,0,10,0" Click="Back_Click" Visibility="Collapsed"/>
+                    <Button x:Name="PrimaryBtn" Content="Далее →" Style="{StaticResource PrimaryBtn}" Click="Primary_Click"/>
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>

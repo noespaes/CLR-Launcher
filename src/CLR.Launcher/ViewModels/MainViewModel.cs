@@ -216,6 +216,7 @@ public class MainViewModel : ViewModelBase
         1 => "Шаг 2 из 3 · Игра и производительность",
         _ => "Шаг 3 из 3 · Готово к запуску"
     };
+    public string SetupClrSummary => ClrLoggedIn ? $"CLR аккаунт: {Settings.ClrUsername}" : "CLR аккаунт: не подключён (офлайн)";
     private string _setupNickname = "Player";
     public string SetupNickname { get => _setupNickname; set => Set(ref _setupNickname, value); }
     private int _setupLoaderKindIndex = 1;
@@ -283,6 +284,7 @@ public class MainViewModel : ViewModelBase
     public ICommand SetupBackCommand { get; }
     public ICommand SetupFinishCommand { get; }
     public ICommand SetupSkipCommand { get; }
+    public ICommand SetupSkipClrCommand { get; }
     public ICommand OpenSetupCommand { get; }
     public ICommand ClrLoginCommand { get; }
     public ICommand ClrRegisterCommand { get; }
@@ -327,6 +329,7 @@ public class MainViewModel : ViewModelBase
         SetupBackCommand = new RelayCommand(_ => SetupStep = Math.Max(0, SetupStep - 1), _ => SetupStep > 0);
         SetupFinishCommand = new RelayCommand(async _ => await FinishSetupAsync());
         SetupSkipCommand = new RelayCommand(_ => SkipSetup());
+        SetupSkipClrCommand = new RelayCommand(_ => SetupSkipClr());
         OpenSetupCommand = new RelayCommand(_ => { SetupNickname = PlayerName; SetupLoaderKindIndex = LoaderKindIndex; SetupMemory = MaxMemory; SetupStep = 0; SetupVisible = true; });
         ClrLoginCommand = new RelayCommand(async _ => await ClrLoginAsync(false), _ => !IsBusy);
         ClrRegisterCommand = new RelayCommand(async _ => await ClrLoginAsync(true), _ => !IsBusy);
@@ -536,6 +539,17 @@ public class MainViewModel : ViewModelBase
         Status = "Настройка пропущена. Можно изменить настройки в любой момент.";
     }
 
+    private void SetupSkipClr()
+    {
+        // Stay in offline mode but continue setup.
+        if (!string.IsNullOrWhiteSpace(ClrLoginInput)) SetupNickname = ClrLoginInput.Trim();
+        AuthMode = "offline";
+        ClrStatus = "CLR аккаунт пропущен — можно играть офлайн. Аккаунт CLR можно создать позже во вкладке «Аккаунт CLR».";
+        Status = ClrStatus;
+        SetupStep = Math.Max(SetupStep, 1);
+        Save();
+    }
+
     // ---------------- FPS boost ----------------
 
     private async Task BoostFpsAsync()
@@ -545,11 +559,7 @@ public class MainViewModel : ViewModelBase
         {
             IsFpsBusy = true;
             _cts = new CancellationTokenSource();
-            // Don't drop 26.3 mods into an old instance for 1.21.11
-            var targetDir = EffectiveGameDir();
-            var active = Instances.FirstOrDefault(i => i.Id == Settings.ActiveInstanceId);
-            if (active != null && (active.GameVersion != SelectedVersion.Id || active.LoaderKind != (int)SelectedLoaderKind))
-                targetDir = BaseGameDir();
+            var targetDir = BaseGameDir();
             var result = await _fpsService.ApplyAsync(SelectedVersion.Id, SelectedLoaderKind, Path.Combine(targetDir, "mods"),
                 new Progress<string>(s => FpsStatus = s), _cts.Token);
             FpsBoostEnabled = true;
@@ -667,8 +677,8 @@ public class MainViewModel : ViewModelBase
             IsBusy = true;
             Progress = 0;
             var sharedRoot = string.IsNullOrWhiteSpace(GameDir) ? AppPaths.DefaultGameDir : GameDir;
-            var instanceDir = Instances.FirstOrDefault(i => i.Id == Settings.ActiveInstanceId)?.GameDirectory;
-            var gameDir = string.IsNullOrWhiteSpace(instanceDir) ? sharedRoot : instanceDir;
+            string? instanceDir = null; // generator removed: always use the shared game directory
+            var gameDir = sharedRoot;
             Directory.CreateDirectory(gameDir);
 
             var progress = new Progress<InstallProgress>(p =>
@@ -1047,6 +1057,7 @@ public class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(ClrSkinPreview));
         OnPropertyChanged(nameof(ClrLoggedIn));
         OnPropertyChanged(nameof(ClrLoggedOut));
+        OnPropertyChanged(nameof(SetupClrSummary));
         OnPropertyChanged(nameof(ActiveAccountBadge));
         OnPropertyChanged(nameof(ActiveAccountType));
     }
@@ -1067,8 +1078,14 @@ public class MainViewModel : ViewModelBase
                 : await _clr.LoginAsync(ClrLoginInput.Trim(), ClrPasswordInput);
             ClrPasswordInput = "";
             ApplyClrState(state);
-            ClrStatus = $"✓ CLR: {state.Profile?.Username}. Скин, друзья и приглашения доступны. Для запуска с профилем нажмите «▶ Играть под CLR».";
+            ClrStatus = $"✓ CLR: {state.Profile?.Username}. Скин, друзья и приглашения доступны.";
             Status = ClrStatus;
+            if (SetupVisible)
+            {
+                SetupNickname = Settings.ClrUsername ?? SetupNickname;
+                PlayerName = Settings.ClrUsername ?? PlayerName;
+                SetupStep = Math.Max(SetupStep, 1);
+            }
             _ = ClrHeartbeatAsync(false, "", SelectedVersion?.Id);
         }
         catch (OperationCanceledException) { ClrStatus = "Операция отменена."; }

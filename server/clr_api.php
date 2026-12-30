@@ -161,6 +161,9 @@ function png_dimensions(string $png): ?array
 /* ----------------------------- Router ----------------------------- */
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $path = rtrim($path, '/');
+if (str_starts_with($path, '/clr/api/yggdrasil')) {
+    $path = '/clr' . substr($path, strlen('/clr/api/yggdrasil'));
+}
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $b = body();
 

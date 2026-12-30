@@ -33,9 +33,10 @@ def main():
     promo = '''<!-- CLR-INTEGRATED -->
 <div class="clr-home-promo">
     <h2>🟣 CLR Launcher — играй с друзьями из avok4do studio</h2>
-    <p>Собственный аккаунт CLR, скин в Minecraft, друзья и приглашения играть. Открытый исходный код: ванила, Fabric/Forge/NeoForge, моды Modrinth, буст ФПС и разбор крашей.</p>
-    <a class="clr-btn" href="#" onclick="openTabById('tab-clr');return false;">Открыть аккаунт CLR</a>
-    <a class="clr-btn secondary" href="https://github.com/DdejjCAT/CLR-Launcher" target="_blank" rel="noopener">⭐ GitHub · Open Source</a>
+    <p>Собственный аккаунт CLR, скин в Minecraft, друзья и приглашения играть. Ванила, Fabric/Forge/NeoForge, моды Modrinth, буст ФПС и разбор крашей.</p>
+    <a class="clr-btn" href="files/CLRLauncherSetup.exe" download>⬇ Скачать установщик</a>
+    <a class="clr-btn secondary" href="files/CLR-Launcher-win-x64.zip" download>ZIP</a>
+    <a class="clr-btn secondary" href="#" onclick="openTabById('tab-clr');return false;">Открыть аккаунт CLR</a>
 </div>
 '''
     # Put promo right after the home hero stats, before the promo-banner / first game card

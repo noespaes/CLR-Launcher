@@ -56,6 +56,9 @@ public partial class MainWindow : Window
     private void ClrPasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         => _vm.ClrPasswordInput = ClrPasswordBox.Password;
 
+    private void SetupClrPasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
+        => _vm.ClrPasswordInput = SetupClrPasswordBox.Password;
+
     private void OpenClrSite_Click(object sender, RoutedEventArgs e)
     {
         try { Process.Start(new ProcessStartInfo("https://avok4dostudio.ru") { UseShellExecute = true }); }
