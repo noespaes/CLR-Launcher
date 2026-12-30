@@ -17,7 +17,7 @@ public class ElyByAuthService
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
     private const string Base = "https://authserver.ely.by/auth";
     public const string InjectorApi = "https://account.ely.by/api/authlib-injector";
-    private const string InjectorJarUrl = "https://github.com/yushijinhun/authlib-injector/releases/download/v1.2.5/authlib-injector-1.2.5.jar";
+    private const string InjectorJarUrl = "https://github.com/yushijinhun/authlib-injector/releases/download/v1.2.8/authlib-injector-1.2.8.jar";
 
     public async Task<AccountEntry> LoginAsync(string login, string password, string? totp = null, CancellationToken ct = default)
     {
@@ -56,7 +56,7 @@ public class ElyByAuthService
     {
         var dir = Path.Combine(AppPaths.LauncherDir, "libs");
         Directory.CreateDirectory(dir);
-        var jar = Path.Combine(dir, "authlib-injector-1.2.5.jar");
+        var jar = Path.Combine(dir, "authlib-injector-1.2.8.jar");
         if (File.Exists(jar) && new FileInfo(jar).Length > 10000) return jar;
 
         status?.Invoke("Загрузка authlib-injector для Ely.by...");
