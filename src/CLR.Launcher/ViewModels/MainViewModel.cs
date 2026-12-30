@@ -169,6 +169,10 @@ public class MainViewModel : ViewModelBase
 
     private bool _fpsBoostEnabled;
     public bool FpsBoostEnabled { get => _fpsBoostEnabled; set => Set(ref _fpsBoostEnabled, value); }
+    private bool _clrVisualsEnabled = true;
+    public bool ClrVisualsEnabled { get => _clrVisualsEnabled; set { if (Set(ref _clrVisualsEnabled, value)) OnPropertyChanged(nameof(ClrVisualsStatus)); } }
+    public string ClrVisualsStatus => ClrVisualsEnabled ? "✨  CLR Visuals: ВКЛ" : "✨  CLR Visuals: ВЫКЛ";
+    public event Action<Process>? GameStarted;
     private string _fpsStatus = "Оптимизационные моды и JVM-флаги подбираются под вашу версию и лоадер.";
     public string FpsStatus { get => _fpsStatus; set => Set(ref _fpsStatus, value); }
     private bool _isFpsBusy;
@@ -229,6 +233,39 @@ public class MainViewModel : ViewModelBase
     public bool CanLaunch => !IsBusy && SelectedVersion != null && (!IsModdedLoader || SelectedLoaderVersion != null);
     public LauncherSettings Settings { get; private set; } = new();
 
+    // Achievements
+    public event Action<string>? AchievementUnlocked;
+    public int UnlockedCount => Settings.Achievements.Count;
+    public int TotalAchievements => AchievementService.All.Length;
+    public string AchievementSummary => $"{UnlockedCount} / {TotalAchievements}";
+    public bool UnlockAchievement(string id)
+    {
+        if (!AchievementService.Unlock(Settings.Achievements, id)) return false;
+        Save();
+        AchievementUnlocked?.Invoke(id);
+        OnPropertyChanged(nameof(UnlockedCount));
+        OnPropertyChanged(nameof(TotalAchievements));
+        OnPropertyChanged(nameof(AchievementSummary));
+        return true;
+    }
+    public (int Current, int Goal) AchievementProgress(string id)
+    {
+        int mods = 0;
+        try
+        {
+            string dir = Path.Combine(Settings.GameDirectory, "mods");
+            if (Directory.Exists(dir)) mods = Directory.GetFiles(dir, "*.jar").Length;
+        }
+        catch { }
+        return id switch
+        {
+            "mods_ten" => (mods, 10),
+            "launch_5" => (Settings.LaunchCount, 5),
+            "explorer" => (Settings.VisitedPages.Count, 8),
+            _ => (Settings.Achievements.ContainsKey(id) ? 1 : 0, 1)
+        };
+    }
+
     // Mods (Modrinth, no API key)
     public ObservableCollection<ModrinthProject> ModResults { get; } = new();
     public ObservableCollection<ModrinthVersion> ModVersions { get; } = new();
@@ -280,6 +317,7 @@ public class MainViewModel : ViewModelBase
     public ICommand ElyRefreshCommand { get; }
     public ICommand RemoveAccountCommand { get; }
     public ICommand FpsBoostCommand { get; }
+    public ICommand ToggleClrVisualsCommand { get; }
     public ICommand SetupNextCommand { get; }
     public ICommand SetupBackCommand { get; }
     public ICommand SetupFinishCommand { get; }
@@ -307,7 +345,13 @@ public class MainViewModel : ViewModelBase
         LaunchCommand = new RelayCommand(async _ => await LaunchAsync(), _ => CanLaunch);
         DetectJavaCommand = new RelayCommand(async _ => await DetectJavaAsync());
         OpenGameDirCommand = new RelayCommand(_ => OpenGameDir());
-        SaveSettingsCommand = new RelayCommand(_ => Save());
+        SaveSettingsCommand = new RelayCommand(_ => { Save(); UnlockAchievement("settings"); });
+        ToggleClrVisualsCommand = new RelayCommand(_ =>
+        {
+            ClrVisualsEnabled = !ClrVisualsEnabled;
+            Save();
+            if (ClrVisualsEnabled) UnlockAchievement("visuals");
+        });
         MsLoginCommand = new RelayCommand(async _ => await MicrosoftLoginAsync(), _ => !IsBusy);
         MsLogoutCommand = new RelayCommand(_ => MicrosoftLogout(), _ => !IsBusy);
         CancelCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsBusy);
@@ -362,6 +406,7 @@ public class MainViewModel : ViewModelBase
         AuthMode = string.IsNullOrWhiteSpace(Settings.AuthMode) ? "offline" : Settings.AuthMode;
         MsClientId = Settings.MsClientId ?? "";
         FpsBoostEnabled = Settings.FpsBoostEnabled;
+        ClrVisualsEnabled = Settings.ClrVisualsEnabled;
         LoaderKindIndex = Math.Clamp(Settings.LoaderKindIndex, 0, 3);
 
         // Migrate legacy account fields into the account list
@@ -525,6 +570,7 @@ public class MainViewModel : ViewModelBase
         Settings.SetupCompleted = true;
         SetupVisible = false;
         Save();
+        UnlockAchievement("setup");
         if (SetupInstallFps && IsModdedLoader && SelectedVersion != null)
             await BoostFpsAsync();
         else
@@ -536,6 +582,7 @@ public class MainViewModel : ViewModelBase
         Settings.SetupCompleted = true;
         SetupVisible = false;
         Save();
+        UnlockAchievement("setup");
         Status = "Настройка пропущена. Можно изменить настройки в любой момент.";
     }
 
@@ -568,6 +615,7 @@ public class MainViewModel : ViewModelBase
             FpsStatus = $"⚡ ФПС-буст для MC {SelectedVersion.Id} / {SelectedLoaderKind}: {result.Installed.Count} новых, {result.Skipped.Count} уже было" +
                         (result.Failed.Count > 0 ? $", несовместимо: {result.Failed.Count}" : "") + ". JVM-флаги включены.";
             Status = FpsStatus;
+            UnlockAchievement("fps_boost");
         }
         catch (OperationCanceledException) { FpsStatus = "Буст ФПС отменён."; }
         catch (Exception ex) { FpsStatus = "Ошибка буста ФПС: " + ex.Message; }
@@ -719,7 +767,20 @@ public class MainViewModel : ViewModelBase
             }
             settings.JavaPath = chosenJava;
 
+            CLR.Launcher.Branding.ClrBrandPack.EnsureInstalled(settings.GameDirectory, versionId);
+            CLR.Launcher.Visuals.ClrVisualsModPack.EnsureInstalled(settings.GameDirectory, versionId);
             var p = new LaunchService().Launch(resolved, settings, session, versionId, null, elyJar, elyPrefetched, instanceDir);
+            GameStarted?.Invoke(p);
+            Settings.LaunchCount++;
+            Save();
+            UnlockAchievement("first_launch");
+            if (Settings.LaunchCount >= 5) UnlockAchievement("launch_5");
+            UnlockAchievement("brand_pack");
+            if (IsClr) UnlockAchievement("clr_account");
+            string vlow = versionId.ToLowerInvariant();
+            if (vlow.Contains("fabric")) UnlockAchievement("loader_fabric");
+            if (vlow.Contains("forge") && !vlow.Contains("neoforge")) UnlockAchievement("loader_forge");
+            if (vlow.Contains("neoforge")) UnlockAchievement("loader_neoforge");
             Status = $"Игра запущена (PID {p.Id}). Лог: %APPDATA%\\CLRLauncher\\logs\\latest.log";
             if (IsClr && !string.IsNullOrWhiteSpace(Settings.ClrToken))
                 _ = ClrHeartbeatAsync(true, ClrInviteServer, SelectedVersion?.Id);
@@ -881,6 +942,13 @@ public class MainViewModel : ViewModelBase
         ShowOldVersions = ShowOld,
         AuthMode = AuthMode,
         FpsBoostEnabled = FpsBoostEnabled,
+        ClrVisualsEnabled = ClrVisualsEnabled,
+        ClrVisualsAurora = Settings.ClrVisualsAurora,
+        ClrVisualsParticles = Settings.ClrVisualsParticles,
+        ClrVisualsFrame = Settings.ClrVisualsFrame,
+        ClrVisualsVignette = Settings.ClrVisualsVignette,
+        ClrVisualsHud = Settings.ClrVisualsHud,
+        ClrVisualsIntensity = Settings.ClrVisualsIntensity,
         SetupCompleted = true,
         LoaderKindIndex = LoaderKindIndex,
         Accounts = Accounts.ToList(),
@@ -904,9 +972,12 @@ public class MainViewModel : ViewModelBase
         ClrSkinUrl = Settings.ClrSkinUrl,
         ClrHasSkin = Settings.ClrHasSkin,
         ClrServer = Settings.ClrServer,
+        LaunchCount = Settings.LaunchCount,
+        VisitedPages = Settings.VisitedPages,
+        Achievements = Settings.Achievements,
     };
 
-    private void Save()
+    public void Save()
     {
         Settings = BuildRuntimeSettings();
         _settingsService.Save(Settings);
@@ -1053,6 +1124,7 @@ public class MainViewModel : ViewModelBase
         if (SelectedClrRequest != null) SelectedClrRequest = ClrRequests.FirstOrDefault(r => r.Id == SelectedClrRequest.Id);
         if (SelectedClrRequest == null) SelectedClrRequest = ClrRequests.FirstOrDefault();
         Save();
+        UnlockAchievement("clr_account");
         OnPropertyChanged(nameof(ClrProfile));
         OnPropertyChanged(nameof(ClrSkinPreview));
         OnPropertyChanged(nameof(ClrLoggedIn));
@@ -1334,6 +1406,12 @@ public class MainViewModel : ViewModelBase
                 }
             }
             ModsStatus = $"Установлено файлов: {installed.Count}: {string.Join(", ", installed)}";
+            if (installed.Count > 0)
+            {
+                UnlockAchievement("mods_first");
+                var p = AchievementProgress("mods_ten");
+                if (p.Current >= p.Goal) UnlockAchievement("mods_ten");
+            }
         }
         catch (Exception ex) { ModsStatus = "Ошибка установки: " + ex.Message; }
         finally { IsModsBusy = false; }

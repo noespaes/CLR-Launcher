@@ -88,8 +88,18 @@ public class LauncherSettings
     public List<InstanceProfile> Instances { get; set; } = new();
     public string ActiveInstanceId { get; set; } = "";
     public bool FpsBoostEnabled { get; set; } = false;
+    public bool ClrVisualsEnabled { get; set; } = true;
+    public bool ClrVisualsAurora { get; set; } = true;
+    public bool ClrVisualsParticles { get; set; } = true;
+    public bool ClrVisualsFrame { get; set; } = true;
+    public bool ClrVisualsVignette { get; set; } = true;
+    public bool ClrVisualsHud { get; set; } = true;
+    public double ClrVisualsIntensity { get; set; } = 0.75;
     public bool SetupCompleted { get; set; } = false;
     public int LoaderKindIndex { get; set; } = 0;
+    public int LaunchCount { get; set; } = 0;
+    public List<string> VisitedPages { get; set; } = new();
+    public Dictionary<string, string> Achievements { get; set; } = new();
 
     // CLR account (avok4dostudio.ru) — skins, friends and invites
     public string? ClrToken { get; set; }

@@ -9,4 +9,8 @@
     <ApplicationTitle>CLR Launcher Setup</ApplicationTitle>
     <ApplicationIcon>..\..\assets\clr-launcher.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\clr-launcher-icon.png" Link="Assets/clr-launcher-icon.png"/>
+  </ItemGroup>
 </Project>

@@ -4,7 +4,12 @@
              xmlns:local="clr-namespace:CLR.Launcher"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <local:BoolToVisibilityConverter x:Key="BoolToVis"/>
-        <local:StepVisibilityConverter x:Key="StepVisibility"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="VisualResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <local:BoolToVisibilityConverter x:Key="BoolToVis"/>
+            <local:StepVisibilityConverter x:Key="StepVisibility"/>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

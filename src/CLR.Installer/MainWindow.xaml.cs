@@ -27,7 +27,8 @@ public partial class MainWindow : Window
         PathBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CLRLauncher", "App");
         Loaded += (_, _) =>
         {
-            BeginStoryboard((Storyboard)FindResource("PulseGlow"));
+            BeginStoryboard((Storyboard)FindResource("ClrGlow"));
+            BeginStoryboard((Storyboard)FindResource("ClrAurora"));
             BeginStoryboard((Storyboard)FindResource("FloatLogo"));
             ShowPanel(PanelWelcome);
         };

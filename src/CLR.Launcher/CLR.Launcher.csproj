@@ -9,4 +9,10 @@
     <ApplicationIcon>..\..\assets\clr-launcher.ico</ApplicationIcon>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Resource Include="..\..\assets\clr-launcher-icon.png" Link="Assets/clr-launcher-icon.png"/>
+    <Resource Include="Assets\Brand\*.png" Link="Assets/Brand/%(Filename)%(Extension)"/>
+    <Resource Include="Assets\Mods\clr-visuals-1.0.4.jar" Link="Assets/Mods/clr-visuals-1.0.4.jar"/>
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "clr-visuals",
+  "version": "1.0.4",
+  "name": "CLR Visuals",
+  "description": "Cosmetic player-target visuals for CLR Launcher (TargetHUD, NameTags, ArmorHUD, HitMarker). Client-side only, no packet changes.",
+  "authors": ["avok4do studio"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.avok4do.clrvisuals.ClrVisualsMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": ">=26.3",
+    "java": ">=25"
+  }
+}

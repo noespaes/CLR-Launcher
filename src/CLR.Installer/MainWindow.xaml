@@ -4,10 +4,19 @@
         Title="Установка CLR Launcher" Height="560" Width="940" MinHeight="520" MinWidth="860"
         WindowStartupLocation="CenterScreen" Background="#0B0F17" Icon="{x:Null}">
     <Window.Resources>
-        <Storyboard x:Key="PulseGlow" RepeatBehavior="Forever" AutoReverse="True">
+        <Storyboard x:Key="ClrGlow" RepeatBehavior="Forever" AutoReverse="True">
             <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" From="0.25" To="0.75" Duration="0:0:2.2"/>
             <DoubleAnimation Storyboard.TargetName="GlowScale" Storyboard.TargetProperty="ScaleX" From="1.0" To="1.12" Duration="0:0:2.2"/>
             <DoubleAnimation Storyboard.TargetName="GlowScale" Storyboard.TargetProperty="ScaleY" From="1.0" To="1.12" Duration="0:0:2.2"/>
+        </Storyboard>
+        <Storyboard x:Key="ClrAurora" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetName="Orb1Move" Storyboard.TargetProperty="X" From="-30" To="45" Duration="0:0:5.5"/>
+            <DoubleAnimation Storyboard.TargetName="Orb2Move" Storyboard.TargetProperty="Y" From="20" To="-55" Duration="0:0:6.8"/>
+            <DoubleAnimation Storyboard.TargetName="Orb3Move" Storyboard.TargetProperty="X" From="25" To="-35" Duration="0:0:7.2"/>
+            <DoubleAnimation Storyboard.TargetName="Spark1" Storyboard.TargetProperty="Opacity" From="0.15" To="0.9" Duration="0:0:2.4"/>
+            <DoubleAnimation Storyboard.TargetName="Spark2" Storyboard.TargetProperty="Opacity" From="0.8" To="0.15" Duration="0:0:3.1"/>
+            <DoubleAnimation Storyboard.TargetName="Spark3" Storyboard.TargetProperty="Opacity" From="0.2" To="0.85" Duration="0:0:2.7"/>
+            <DoubleAnimation Storyboard.TargetName="Spark4" Storyboard.TargetProperty="Opacity" From="0.75" To="0.2" Duration="0:0:3.5"/>
         </Storyboard>
         <Storyboard x:Key="FloatLogo" RepeatBehavior="Forever" AutoReverse="True">
             <DoubleAnimation Storyboard.TargetName="LogoTranslate" Storyboard.TargetProperty="Y" From="0" To="-8" Duration="0:0:2.8">
@@ -46,16 +55,35 @@
                 </Ellipse.RenderTransform>
             </Ellipse>
 
+            <Canvas IsHitTestVisible="False">
+                <Ellipse Width="190" Height="190" Canvas.Left="-55" Canvas.Top="70" Opacity="0.35">
+                    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#7D5CFF" Offset="0"/><GradientStop Color="#00000000" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                    <Ellipse.RenderTransform><TranslateTransform x:Name="Orb1Move" X="-30" Y="0"/></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse Width="170" Height="170" Canvas.Left="210" Canvas.Top="360" Opacity="0.32">
+                    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#4CC9FF" Offset="0"/><GradientStop Color="#00000000" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                    <Ellipse.RenderTransform><TranslateTransform x:Name="Orb2Move" X="0" Y="20"/></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse Width="150" Height="150" Canvas.Left="40" Canvas.Top="420" Opacity="0.28">
+                    <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#B85CFF" Offset="0"/><GradientStop Color="#00000000" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                    <Ellipse.RenderTransform><TranslateTransform x:Name="Orb3Move" X="25" Y="0"/></Ellipse.RenderTransform>
+                </Ellipse>
+                <Ellipse x:Name="Spark1" Width="4" Height="4" Canvas.Left="58" Canvas.Top="120" Fill="#B9A8FF" Opacity="0.4"/>
+                <Ellipse x:Name="Spark2" Width="3" Height="3" Canvas.Left="276" Canvas.Top="188" Fill="#8CE8FF" Opacity="0.6"/>
+                <Ellipse x:Name="Spark3" Width="5" Height="5" Canvas.Left="96" Canvas.Top="340" Fill="#E0C6FF" Opacity="0.4"/>
+                <Ellipse x:Name="Spark4" Width="3" Height="3" Canvas.Left="240" Canvas.Top="445" Fill="#9AD2FF" Opacity="0.6"/>
+            </Canvas>
+
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24,-20,24,0">
                 <Grid Width="110" Height="110" HorizontalAlignment="Center">
                     <Grid.RenderTransform>
                         <TranslateTransform x:Name="LogoTranslate" Y="0"/>
                     </Grid.RenderTransform>
-                    <Border CornerRadius="28" Background="#1F2942" BorderBrush="#6F8DFF" BorderThickness="1.5">
+                    <Border CornerRadius="26" Background="#1F2942" BorderBrush="#6F8DFF" BorderThickness="1.5" Padding="10">
                         <Border.Effect>
                             <DropShadowEffect Color="#7D5CFF" BlurRadius="30" ShadowDepth="0" Opacity="0.55"/>
                         </Border.Effect>
-                        <TextBlock Text="C" FontSize="56" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-4,0,0"/>
+                        <Image Source="pack://application:,,,/Assets/clr-launcher-icon.png" Width="88" Height="88" Stretch="Uniform"/>
                     </Border>
                 </Grid>
                 <TextBlock Text="CLR LAUNCHER" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,22,0,0"/>
@@ -68,7 +96,8 @@
             <StackPanel VerticalAlignment="Bottom" Margin="28,0,28,28">
                 <TextBlock Text="• Ванила / Fabric / Forge / NeoForge" Foreground="#9FB0D8" FontSize="12" Margin="0,0,0,6"/>
                 <TextBlock Text="• Моды Modrinth + буст ФПС" Foreground="#9FB0D8" FontSize="12" Margin="0,0,0,6"/>
-                <TextBlock Text="• Аккаунт CLR, скин, друзья" Foreground="#9FB0D8" FontSize="12"/>
+                <TextBlock Text="• Аккаунт CLR, скин, друзья" Foreground="#9FB0D8" FontSize="12" Margin="0,0,0,6"/>
+                <TextBlock Text="• CLR Visuals: TargetHUD, броня, ХП, хитмаркер" Foreground="#9FB0D8" FontSize="12"/>
             </StackPanel>
         </Grid>
 

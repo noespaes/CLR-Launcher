@@ -62,6 +62,11 @@
                             <Trigger Property="Tag" Value="active">
                                 <Setter TargetName="bd" Property="Background" Value="#2A3352"/>
                                 <Setter TargetName="bar" Property="Background" Value="{StaticResource AccentGrad}"/>
+                                <Setter TargetName="bar" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#7D5CFF" BlurRadius="8" ShadowDepth="0" Opacity="0.75"/>
+                                    </Setter.Value>
+                                </Setter>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                             </Trigger>
@@ -106,17 +111,36 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{StaticResource AccentGrad}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="bd" Background="{StaticResource AccentGrad}" CornerRadius="12" Padding="{TemplateBinding Padding}" ClipToBounds="True">
                             <Border.Effect>
-                                <DropShadowEffect Color="#5B8CFF" BlurRadius="18" ShadowDepth="0" Opacity="0.45"/>
+                                <DropShadowEffect x:Name="playGlow" Color="#6F7CFF" BlurRadius="22" ShadowDepth="0" Opacity="0.45"/>
                             </Border.Effect>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Grid>
+                                <Border x:Name="playShimmer" Width="140" Background="{StaticResource ClrSheen}" Opacity="0.45" IsHitTestVisible="False"
+                                        HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5">
+                                    <Border.RenderTransform><TranslateTransform X="-260"/></Border.RenderTransform>
+                                </Border>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="playShimmer"
+                                                         Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                                                         From="-260" To="620" Duration="0:0:4.6" BeginTime="0:0:1.2" RepeatBehavior="Forever"/>
+                                        <DoubleAnimation Storyboard.TargetName="playGlow" Storyboard.TargetProperty="(DropShadowEffect.Opacity)"
+                                                         From="0.30" To="0.78" Duration="0:0:2.4" AutoReverse="True" RepeatBehavior="Forever"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <Trigger Property="Tag" Value="off"><Setter TargetName="playShimmer" Property="Visibility" Value="Collapsed"/></Trigger>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Opacity" Value="0.9"/></Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="bd" Property="Background" Value="#303647"/>
                                 <Setter Property="Foreground" Value="#80889B"/>
+                                <Setter TargetName="playShimmer" Property="Visibility" Value="Collapsed"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -295,14 +319,38 @@
     <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="236"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
+        <!-- CLR Visuals: animated aurora + floating particles (non-interactive) -->
+        <Grid x:Name="ClrVisualBackground" ClipToBounds="True" IsHitTestVisible="False" Panel.ZIndex="0">
+            <Rectangle Fill="#0E1018"/>
+            <Ellipse x:Name="Orb1" Width="620" Height="620" HorizontalAlignment="Left" VerticalAlignment="Top"
+                     Margin="-140,-180,0,0" Fill="{StaticResource AuroraViolet}" Opacity="0.42">
+                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse x:Name="Orb2" Width="720" Height="720" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                     Margin="0,-180,-160,-220" Fill="{StaticResource AuroraCyan}" Opacity="0.30">
+                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse x:Name="Orb3" Width="560" Height="560" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Margin="-80,40,0,0" Fill="{StaticResource AuroraPink}" Opacity="0.22">
+                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+            </Ellipse>
+            <Canvas x:Name="ParticleCanvas" IsHitTestVisible="False"/>
+        </Grid>
+
         <!-- Sidebar -->
-        <Border Grid.Column="0" Background="{StaticResource SidebarGrad}" BorderBrush="#252B3D" BorderThickness="0,0,1,0">
+        <Border Grid.Column="0" Background="{StaticResource SidebarGlass}" BorderBrush="#252B3D" BorderThickness="0,0,1,0">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="22,26,20,20">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="40" Height="40" CornerRadius="11" Background="{StaticResource AccentGrad}">
-                            <TextBlock Text="C" FontSize="24" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid Width="44" Height="44">
+                            <Ellipse x:Name="LogoHalo" Width="62" Height="62" Fill="{StaticResource HaloViolet}" Opacity="0.5"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            <Border x:Name="LogoBadge" Width="40" Height="40" CornerRadius="11" Background="#1B2238"
+                                    BorderBrush="#6E6CFF" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+                                <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
+                                <Image Source="pack://application:,,,/Assets/clr-launcher-icon.png" Width="36" Height="36" Stretch="Uniform"/>
+                            </Border>
+                        </Grid>
                         <StackPanel Margin="12,0,0,0">
                             <TextBlock Text="CLR" FontSize="21" FontWeight="Bold" Foreground="#FFFFFF"/>
                             <TextBlock Text="LAUNCHER" FontSize="10" FontWeight="SemiBold" Foreground="#7F8AA5" Margin="1,-1,0,0"/>
@@ -322,6 +370,7 @@
                     <Button x:Name="NavClr" Style="{StaticResource NavButton}" Click="NavClr_Click"><TextBlock Text="🟣   Аккаунт CLR"/></Button>
                     <Button x:Name="NavAccounts" Style="{StaticResource NavButton}" Click="NavAccounts_Click"><TextBlock Text="👤   Аккаунты"/></Button>
                     <Button x:Name="NavLogs" Style="{StaticResource NavButton}" Click="NavLogs_Click"><TextBlock Text="📄   Логи и краши"/></Button>
+                    <Button x:Name="NavAchievements" Style="{StaticResource NavButton}" Click="NavAchievements_Click"><TextBlock Text="🏆   Достижения"/></Button>
                     <Button x:Name="NavSettings" Style="{StaticResource NavButton}" Click="NavSettings_Click"><TextBlock Text="⚙   Настройки"/></Button>
                 </StackPanel>
 
@@ -344,15 +393,26 @@
         <Grid Grid.Column="1">
             <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
-            <Grid Grid.Row="0" Margin="28,22,28,10">
+            <Grid Grid.Row="0" Margin="28,22,28,10" Background="{StaticResource PageScrim}">
                 <!-- HOME -->
                 <ScrollViewer x:Name="PageHome" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <!-- Hero -->
-                        <Border CornerRadius="18" Padding="24,22" BorderBrush="#343C5A" BorderThickness="1" Background="{StaticResource HeroGrad}">
+                        <Border CornerRadius="18" Padding="24,22" BorderBrush="#343C5A" BorderThickness="1" Background="{StaticResource HeroGrad}" ClipToBounds="True">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
+                                <Ellipse x:Name="HeroOrb" Grid.ColumnSpan="2" Width="360" Height="360" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                         Margin="0,-140,-60,0" Fill="{StaticResource AuroraCyan}" Opacity="0.35" IsHitTestVisible="False"
+                                         Panel.ZIndex="0">
+                                    <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Border x:Name="HeroSheen" Grid.ColumnSpan="2" Width="220" Background="{StaticResource ClrSheen}" Opacity="0.16"
+                                        HorizontalAlignment="Left" VerticalAlignment="Stretch" IsHitTestVisible="False" Panel.ZIndex="0">
+                                    <Border.RenderTransform><TranslateTransform X="-700"/></Border.RenderTransform>
+                                </Border>
+                                <Border x:Name="HeroLine" Grid.ColumnSpan="2" Height="2" VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                                        Background="{StaticResource ClrLineGrad}" Opacity="0.6" IsHitTestVisible="False" Panel.ZIndex="0"/>
+                                <StackPanel VerticalAlignment="Center" Panel.ZIndex="1">
                                     <TextBlock Text="ДОБРО ПОЖАЛОВАТЬ" Foreground="#8FB0FF" FontSize="11" FontWeight="Bold" Margin="0,0,0,6"/>
                                     <TextBlock Text="CLR Launcher" FontSize="32" FontWeight="Bold"/>
                                     <TextBlock Text="Ванила, Fabric, Forge и NeoForge · моды с Modrinth · аккаунты CLR, Ely.by и офлайн" Foreground="#A9B3C9" FontSize="13" Margin="0,8,0,0" TextWrapping="Wrap"/>
@@ -363,12 +423,21 @@
                                         <Border Background="#263052" CornerRadius="20" Padding="12,5" Margin="0,0,8,6">
                                             <TextBlock Text="{Binding ActiveAccountType, StringFormat='👤 {0}'}" FontSize="12"/>
                                         </Border>
-                                        <Border Background="#1E3A3A" CornerRadius="20" Padding="12,5" Margin="0,0,0,6">
+                                        <Border Background="#1E3A3A" CornerRadius="20" Padding="12,5" Margin="0,0,8,6">
                                             <TextBlock Text="avok4do studio" FontSize="12" Foreground="#8BE8C9"/>
+                                        </Border>
+                                        <Border Background="#2B2446" CornerRadius="20" Padding="12,5" Margin="0,0,0,6" Cursor="Hand" MouseLeftButtonUp="AchievementChip_Click">
+                                            <TextBlock Text="{Binding AchievementSummary, StringFormat='🏆 Достижения: {0}'}" FontSize="12" Foreground="#D2C4FF"/>
                                         </Border>
                                     </WrapPanel>
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0" Panel.ZIndex="1">
+                                    <Button x:Name="BtnClrVisuals" Style="{StaticResource SecondaryButton}" Command="{Binding ToggleClrVisualsCommand}" MinWidth="168" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding ClrVisualsStatus}" FontWeight="SemiBold" Foreground="#D2C4FF" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="В игре: правый Shift" FontSize="10" Foreground="#8FA0C8" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Button>
                                     <Button x:Name="BtnBoostFps" Content="⚡  Буст ФПС" Style="{StaticResource FpsButton}" Command="{Binding FpsBoostCommand}" MinWidth="150"/>
                                     <Button Content="🧩  Моды Modrinth" Style="{StaticResource SecondaryButton}" Click="NavMods_Click" Margin="0,10,0,0" MinWidth="150"/>
                                 </StackPanel>
@@ -964,10 +1033,42 @@
                             </StackPanel>
                         </Border>
 
+                        <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="✨  CLR Visuals" FontSize="17" FontWeight="SemiBold"/>
+                                <CheckBox x:Name="ClrVisualsCheck" Content="Включить CLR Visuals (фон лаунчера и эффекты в игре)" IsChecked="{Binding ClrVisualsEnabled}" Margin="0,12,0,0"/>
+                                <TextBlock Text="В игре меню CLR Visuals открывается по правому Shift. Отключите для максимальной производительности." Foreground="{StaticResource Muted}"
+                                           FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,24">
                             <Button Content="Сохранить настройки" Style="{StaticResource PrimaryButton}" Command="{Binding SaveSettingsCommand}"/>
                             <Button Content="Повторить стартовую настройку" Style="{StaticResource SecondaryButton}" Command="{Binding OpenSetupCommand}" Margin="10,0,0,0"/>
                         </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ACHIEVEMENTS -->
+                <ScrollViewer x:Name="PageAchievements" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="900" HorizontalAlignment="Left">
+                        <TextBlock Text="🏆  Достижения" FontSize="26" FontWeight="Bold"/>
+                        <TextBlock Text="Награды за путь в CLR Launcher — всё открывается автоматически" Foreground="{StaticResource Muted}" Margin="0,6,0,18"/>
+
+                        <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,18">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Прогресс коллекции" FontSize="15" FontWeight="SemiBold"/>
+                                    <ProgressBar x:Name="AchievementOverallBar" Minimum="0" Maximum="16" Height="8" Margin="0,10,0,0"
+                                                 Background="#242A3B" Foreground="{StaticResource AccentGrad}" BorderThickness="0"/>
+                                </StackPanel>
+                                <TextBlock x:Name="AchievementOverallText" Grid.Column="1" VerticalAlignment="Center" Margin="18,0,0,0"
+                                           FontSize="24" FontWeight="Bold" Foreground="#D2C4FF" Text="0 / 16"/>
+                            </Grid>
+                        </Border>
+
+                        <WrapPanel x:Name="AchievementHost" Orientation="Horizontal"/>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
@@ -995,7 +1096,10 @@
                 <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="40" ShadowDepth="8" Opacity="0.65"/></Border.Effect>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
-                    <TextBlock Text="✨  avok4do studio · Первоначальная настройка" FontSize="23" FontWeight="Bold"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="pack://application:,,,/Assets/clr-launcher-icon.png" Width="34" Height="34" Margin="0,0,12,0"/>
+                        <TextBlock Text="✨  avok4do studio · Первоначальная настройка" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </StackPanel>
                     <TextBlock Text="{Binding SetupStepText}" Foreground="#8FA8FF" FontSize="12" Margin="0,5,0,0"/>
 
                     <!-- Step 0 -->
@@ -1085,5 +1189,7 @@
                 </ScrollViewer>
             </Border>
         </Grid>
+        <StackPanel x:Name="AchievementToastHost" Grid.ColumnSpan="2" Panel.ZIndex="90"
+                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,92" IsHitTestVisible="False"/>
     </Grid>
 </Window>

@@ -1,0 +1,95 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <SineEase x:Key="SineEase" EasingMode="EaseInOut"/>
+
+    <!-- CLR Clr Visual: soft radial aurora brushes (no blur filters = fast) -->
+    <RadialGradientBrush x:Key="AuroraViolet" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#7D5CFF" Offset="0"/>
+        <GradientStop Color="#5038B8" Offset="0.42"/>
+        <GradientStop Color="#220F55" Offset="0.72"/>
+        <GradientStop Color="#00000000" Offset="1"/>
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AuroraCyan" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#4CC9FF" Offset="0"/>
+        <GradientStop Color="#1C82C8" Offset="0.45"/>
+        <GradientStop Color="#00000000" Offset="1"/>
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="AuroraPink" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#C06BFF" Offset="0"/>
+        <GradientStop Color="#6E3BB8" Offset="0.48"/>
+        <GradientStop Color="#00000000" Offset="1"/>
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="HaloViolet" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+        <GradientStop Color="#9E7BFF" Offset="0"/>
+        <GradientStop Color="#7D5CFF" Offset="0.5"/>
+        <GradientStop Color="#00000000" Offset="1"/>
+    </RadialGradientBrush>
+    <LinearGradientBrush x:Key="ClrSheen" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#00000000" Offset="0"/>
+        <GradientStop Color="#FFFFFF" Offset="0.5"/>
+        <GradientStop Color="#00000000" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ClrLineGrad" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#00000000" Offset="0"/>
+        <GradientStop Color="#7D5CFF" Offset="0.25"/>
+        <GradientStop Color="#4CC9FF" Offset="0.75"/>
+        <GradientStop Color="#00000000" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="SidebarGlass" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#EC151927" Offset="0"/>
+        <GradientStop Color="#F2111420" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PageScrim" Color="#4A0E1018"/>
+
+    <!-- Slow drifting aurora orbs -->
+    <Storyboard x:Key="ClrDrift1" RepeatBehavior="Forever" AutoReverse="True">
+        <DoubleAnimation Storyboard.TargetName="Orb1" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                         From="-70" To="120" Duration="0:0:17" EasingFunction="{StaticResource SineEase}"/>
+        <DoubleAnimation Storyboard.TargetName="Orb1" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                         From="-40" To="90" Duration="0:0:21" EasingFunction="{StaticResource SineEase}"/>
+        <DoubleAnimation Storyboard.TargetName="Orb1" Storyboard.TargetProperty="(UIElement.Opacity)"
+                         From="0.34" To="0.62" Duration="0:0:5.4" AutoReverse="True" RepeatBehavior="Forever"/>
+    </Storyboard>
+    <Storyboard x:Key="ClrDrift2" RepeatBehavior="Forever" AutoReverse="True">
+        <DoubleAnimation Storyboard.TargetName="Orb2" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                         From="90" To="-110" Duration="0:0:23" EasingFunction="{StaticResource SineEase}"/>
+        <DoubleAnimation Storyboard.TargetName="Orb2" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                         From="50" To="-80" Duration="0:0:19" EasingFunction="{StaticResource SineEase}"/>
+        <DoubleAnimation Storyboard.TargetName="Orb2" Storyboard.TargetProperty="(UIElement.Opacity)"
+                         From="0.20" To="0.48" Duration="0:0:6.8" AutoReverse="True" RepeatBehavior="Forever"/>
+    </Storyboard>
+    <Storyboard x:Key="ClrDrift3" RepeatBehavior="Forever" AutoReverse="True">
+        <DoubleAnimation Storyboard.TargetName="Orb3" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                         From="-50" To="140" Duration="0:0:26" EasingFunction="{StaticResource SineEase}"/>
+        <DoubleAnimation Storyboard.TargetName="Orb3" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                         From="30" To="-60" Duration="0:0:15" EasingFunction="{StaticResource SineEase}"/>
+        <DoubleAnimation Storyboard.TargetName="Orb3" Storyboard.TargetProperty="(UIElement.Opacity)"
+                         From="0.16" To="0.38" Duration="0:0:4.6" AutoReverse="True" RepeatBehavior="Forever"/>
+    </Storyboard>
+
+    <!-- Hero glowing orb + moving sheen -->
+    <Storyboard x:Key="ClrHero">
+        <DoubleAnimation Storyboard.TargetName="HeroOrb" Storyboard.TargetProperty="(UIElement.Opacity)"
+                         From="0.25" To="0.55" Duration="0:0:3.6" AutoReverse="True" RepeatBehavior="Forever"/>
+        <DoubleAnimation Storyboard.TargetName="HeroOrb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                         From="-35" To="55" Duration="0:0:13" AutoReverse="True" RepeatBehavior="Forever"/>
+        <DoubleAnimation Storyboard.TargetName="HeroSheen" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                         From="-700" To="1100" Duration="0:0:6.5" RepeatBehavior="Forever"/>
+        <DoubleAnimation Storyboard.TargetName="HeroLine" Storyboard.TargetProperty="(UIElement.Opacity)"
+                         From="0.35" To="1" Duration="0:0:3" AutoReverse="True" RepeatBehavior="Forever"/>
+    </Storyboard>
+
+    <!-- Brand logo breathing halo -->
+    <Storyboard x:Key="ClrLogo">
+        <DoubleAnimation Storyboard.TargetName="LogoHalo" Storyboard.TargetProperty="(UIElement.Opacity)"
+                         From="0.30" To="0.85" Duration="0:0:2.6" AutoReverse="True" RepeatBehavior="Forever"/>
+        <DoubleAnimation Storyboard.TargetName="LogoBadge" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                         From="1" To="1.06" Duration="0:0:2.6" AutoReverse="True" RepeatBehavior="Forever"
+                         EasingFunction="{StaticResource SineEase}"/>
+        <DoubleAnimation Storyboard.TargetName="LogoBadge" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                         From="1" To="1.06" Duration="0:0:2.6" AutoReverse="True" RepeatBehavior="Forever"
+                         EasingFunction="{StaticResource SineEase}"/>
+    </Storyboard>
+
+</ResourceDictionary>
