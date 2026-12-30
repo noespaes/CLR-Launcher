@@ -35,7 +35,7 @@ def main():
     <h2>🟣 CLR Launcher — играй с друзьями из avok4do studio</h2>
     <p>Собственный аккаунт CLR, скин в Minecraft, друзья и приглашения играть. Ванила, Fabric/Forge/NeoForge, моды Modrinth, буст ФПС и разбор крашей.</p>
     <a class="clr-btn" href="files/CLRLauncherSetup.exe" download>⬇ Скачать установщик</a>
-    <a class="clr-btn secondary" href="files/CLR-Launcher-win-x64.zip" download>ZIP</a>
+    <a class="clr-btn secondary" href="https://github.com/noespaes/CLR-Launcher/releases" target="_blank" rel="noopener">⭐ Релизы GitHub</a>
     <a class="clr-btn secondary" href="#" onclick="openTabById('tab-clr');return false;">Открыть аккаунт CLR</a>
 </div>
 '''
