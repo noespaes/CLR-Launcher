@@ -1,0 +1,26 @@
+/* CLR Launcher / CLR Accounts styles (appended to avok4dostudio.ru/index.html) */
+.clr-wrap { max-width:900px; margin:0 auto; padding:90px 20px 40px; position:relative; z-index:1; }
+.clr-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
+.clr-title { color:var(--heading); font-size:30px; margin:0; }
+.clr-sub { color:var(--text); opacity:.8; margin:8px 0 22px; font-size:14px; }
+.clr-card { background:var(--card-bg); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:16px; }
+.clr-card h3 { color:var(--heading); margin:0 0 12px; font-size:18px; }
+.clr-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.clr-field { display:block; margin-bottom:12px; color:var(--text); font-size:13px; }
+.clr-field span { display:block; margin-bottom:5px; opacity:.75; }
+.clr-input { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.15); background:rgba(10,10,14,.85); color:#fff; font-size:14px; }
+.clr-btn { display:inline-block; padding:10px 16px; margin:0 8px 8px 0; border:0; border-radius:8px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; text-decoration:none; font-size:13px; }
+.clr-btn.secondary { background:#2a2d3a; color:#ddd; }
+.clr-btn:hover { filter:brightness(1.15); }
+.clr-status { color:#ffb3b3; font-size:13px; margin-top:10px; min-height:18px; }
+.clr-status.ok { color:#8be8c9; }
+.clr-profile-row { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.clr-avatar { width:76px; height:76px; border-radius:12px; background:#2c2f45; border:1px solid rgba(255,255,255,.15); object-fit:cover; }
+.clr-list { list-style:none; margin:0; padding:0; max-height:260px; overflow:auto; }
+.clr-list li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 10px; border-radius:8px; background:rgba(255,255,255,.05); margin-bottom:6px; font-size:13px; color:var(--text); }
+.clr-list small { color:#8be8c9; display:block; }
+.clr-mini { padding:5px 10px; font-size:11px; }
+.clr-home-promo { border:1px solid rgba(255,0,0,.35); border-radius:14px; padding:20px; margin:26px 0; background:linear-gradient(120deg,rgba(255,0,0,.12),rgba(80,0,160,.12)); }
+.clr-home-promo h2 { color:var(--heading); margin:0 0 8px; font-size:22px; }
+.clr-home-promo p { color:var(--text); opacity:.85; margin:0 0 14px; font-size:14px; }
+@media (max-width:700px) { .clr-grid2 { grid-template-columns:1fr; } }

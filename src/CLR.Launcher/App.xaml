@@ -1,0 +1,10 @@
+﻿<Application x:Class="CLR.Launcher.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CLR.Launcher"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <local:StepVisibilityConverter x:Key="StepVisibility"/>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,60 @@
+<!-- CLR LAUNCHER TAB -->
+<div class="tab-content" id="tab-clr">
+    <div class="clr-wrap">
+        <div class="clr-head">
+            <h2 class="clr-title">🟣 CLR Launcher · аккаунт CLR</h2>
+            <div>
+                <a class="clr-btn" href="https://github.com/DdejjCAT/CLR-Launcher" target="_blank" rel="noopener">⭐ GitHub (Open Source)</a>
+                <button class="clr-btn secondary" onclick="openTabById('tab-home')">На главную</button>
+            </div>
+        </div>
+        <p class="clr-sub">Один аккаунт для сайта и лаунчера: свой скин в Minecraft, друзья среди игроков CLR Launcher и приглашения играть вместе. Лаунчер полностью открыт на GitHub.</p>
+
+        <div class="clr-card" id="clrAuthCard">
+            <h3>Вход / регистрация CLR</h3>
+            <div class="clr-grid2">
+                <label class="clr-field"><span>Ник CLR (3–16 латинских букв, цифр или _)</span><input class="clr-input" id="clrUser" maxlength="16" autocomplete="username" placeholder="Steve"></label>
+                <label class="clr-field"><span>E-mail (необязательно)</span><input class="clr-input" id="clrEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
+            </div>
+            <label class="clr-field"><span>Пароль</span><input class="clr-input" id="clrPass" type="password" autocomplete="current-password" placeholder="Минимум 6 символов"></label>
+            <button class="clr-btn" onclick="clrAuth(false)">Войти</button>
+            <button class="clr-btn secondary" onclick="clrAuth(true)">Создать аккаунт</button>
+            <div class="clr-status" id="clrStatus"></div>
+        </div>
+
+        <div class="clr-card" id="clrProfileCard" style="display:none;">
+            <div class="clr-profile-row">
+                <img class="clr-avatar" id="clrAvatar" alt="Скин CLR">
+                <div style="flex:1;min-width:180px;">
+                    <h3 id="clrNick" style="margin:0 0 6px;"></h3>
+                    <div id="clrProfileInfo" style="color:var(--text);opacity:.8;font-size:13px;"></div>
+                </div>
+                <div>
+                    <label class="clr-btn secondary" style="margin:0;">🖼 Загрузить скин PNG<input type="file" id="clrSkinFile" accept="image/png" style="display:none;" onchange="clrUploadSkin(this)"></label>
+                    <button class="clr-btn secondary clr-mini" onclick="clrSetSkin(null,true)">Alex</button>
+                    <button class="clr-btn secondary clr-mini" onclick="clrSetSkin(null,false)">Steve</button>
+                    <button class="clr-btn secondary clr-mini" onclick="clrLogout()">Выйти</button>
+                </div>
+            </div>
+            <div class="clr-status" id="clrProfileStatus"></div>
+        </div>
+
+        <div class="clr-grid2" id="clrSocial" style="display:none;">
+            <div class="clr-card">
+                <h3>👥 Друзья CLR</h3>
+                <div style="display:flex;gap:8px;margin-bottom:12px;">
+                    <input class="clr-input" id="clrFriendNick" placeholder="Ник друга" maxlength="16">
+                    <button class="clr-btn" style="margin:0;white-space:nowrap;" onclick="clrAddFriend()">Добавить</button>
+                </div>
+                <ul class="clr-list" id="clrFriendsList"></ul>
+            </div>
+            <div class="clr-card">
+                <h3>💌 Запросы и приглашения</h3>
+                <ul class="clr-list" id="clrRequestsList"></ul>
+                <h3 style="margin-top:16px;">📨 Пригласить друга</h3>
+                <label class="clr-field"><span>Адрес сервера (IP:порт)</span><input class="clr-input" id="clrInviteServer" placeholder="192.168.1.10:25565"></label>
+                <div class="clr-status" id="clrSocialStatus"></div>
+            </div>
+        </div>
+    </div>
+</div>
