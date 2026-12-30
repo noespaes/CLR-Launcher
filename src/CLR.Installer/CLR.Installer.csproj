@@ -7,5 +7,6 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>CLRLauncherSetup</AssemblyName>
     <ApplicationTitle>CLR Launcher Setup</ApplicationTitle>
+    <ApplicationIcon>..\..\assets\clr-launcher.ico</ApplicationIcon>
   </PropertyGroup>
 </Project>
