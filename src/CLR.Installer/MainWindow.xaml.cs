@@ -1,5 +1,7 @@
 ﻿using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Media.Animation;
@@ -8,7 +10,13 @@ namespace CLR.Installer;
 
 public partial class MainWindow : Window
 {
-    private const string DownloadUrl = "https://github.com/noespaes/CLR-Launcher/releases/latest/download/CLR.Launcher.exe";
+    // Primary source is avok4dostudio.ru (works in Russia where GitHub may be blocked).
+    // GitHub release is kept as fallback for users outside Russia / mirror.
+    private static readonly string[] DownloadUrls =
+    [
+        "https://avok4dostudio.ru/files/CLR.Launcher.exe",
+        "https://github.com/noespaes/CLR-Launcher/releases/latest/download/CLR.Launcher.exe"
+    ];
     private static readonly string LogPath = Path.Combine(Path.GetTempPath(), "CLRLauncherSetup.log");
     private int _step = 0; // 0 welcome, 1 options, 2 install, 3 done (or error)
     private bool _installing;
@@ -107,7 +115,7 @@ public partial class MainWindow : Window
             case 2:
                 StepKicker.Text = "Шаг 3 из 3";
                 StepTitle.Text = "Установка";
-                StepSubtitle.Text = "Скачиваем CLR Launcher с официального релиза GitHub. Это займёт немного времени.";
+                StepSubtitle.Text = "Скачиваем CLR Launcher с официального сайта avok4dostudio.ru. Это займёт немного времени.";
                 PrimaryBtn.Content = "Установка...";
                 PrimaryBtn.IsEnabled = false;
                 BackBtn.Visibility = Visibility.Collapsed;
@@ -150,12 +158,13 @@ public partial class MainWindow : Window
             bool makeDesktop = DesktopCheck.IsChecked == true;
             bool makeStartMenu = StartMenuCheck.IsChecked == true;
             bool launchAfter = LaunchAfterCheck.IsChecked == true;
-            Log($"START target={target} url={DownloadUrl}");
+            Log($"START target={target} urls={string.Join(" | ", DownloadUrls)}");
             Directory.CreateDirectory(target);
             CloseRunningLauncherIn(target);
 
             var localExe = Path.Combine(AppContext.BaseDirectory, "CLR.Launcher.exe");
             _installedExe = Path.Combine(target, "CLR.Launcher.exe");
+            Exception? lastError = null;
             for (int attempt = 1; attempt <= 3; attempt++)
             {
                 string tempExe = "";
@@ -172,7 +181,7 @@ public partial class MainWindow : Window
                     {
                         tempExe = Path.Combine(Path.GetTempPath(), $"CLR.Launcher-{attempt}-{Guid.NewGuid():N}.exe");
                         tempFile = true;
-                        await DownloadAsync(tempExe);
+                        await DownloadAsync(tempExe, attempt);
                         Log($"DOWNLOAD OK attempt={attempt} bytes={new FileInfo(tempExe).Length}");
                     }
 
@@ -187,9 +196,15 @@ public partial class MainWindow : Window
                 }
                 catch (Exception ex) when (attempt < 3)
                 {
+                    lastError = ex;
                     Log($"ATTEMPT {attempt} FAILED: {ex}");
                     SetProgress(0, "Повторная попытка...", ex.Message);
                     await Task.Delay(1200);
+                }
+                catch (Exception ex)
+                {
+                    lastError = ex;
+                    throw;
                 }
                 finally
                 {
@@ -254,33 +269,70 @@ public partial class MainWindow : Window
         catch { }
     }
 
-    private async Task DownloadAsync(string destPath)
+    private async Task DownloadAsync(string destPath, int attempt)
     {
-        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        http.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("CLRLauncherSetup/1.0.2");
-        using var resp = await http.GetAsync(DownloadUrl, HttpCompletionOption.ResponseHeadersRead);
-        resp.EnsureSuccessStatusCode();
-        var total = resp.Content.Headers.ContentLength ?? -1;
-        await using var src = await resp.Content.ReadAsStreamAsync();
-        await using var dst = File.Create(destPath);
-        var buf = new byte[81920];
-        long readTotal = 0;
-        int read;
-        while ((read = await src.ReadAsync(buf)) > 0)
+        using var handler = new HttpClientHandler
         {
-            await dst.WriteAsync(buf.AsMemory(0, read));
-            readTotal += read;
-            if (total > 0)
+            AllowAutoRedirect = true,
+            AutomaticDecompression = System.Net.DecompressionMethods.All
+        };
+        using var http = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(10) };
+        http.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
+        http.DefaultRequestHeaders.Pragma.ParseAdd("no-cache");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("CLRLauncherSetup/1.0.4");
+        http.DefaultRequestHeaders.Accept.ParseAdd("*/*");
+
+        Exception? lastError = null;
+        // Try site first, then GitHub fallback. On later attempts rotate order.
+        var urls = (attempt % 2 == 1) ? DownloadUrls : DownloadUrls.Reverse().ToArray();
+        foreach (var url in urls)
+        {
+            try
             {
-                var pct = (int)(readTotal * 74 / total); // 0..74
-                SetProgress(pct, "Скачивание CLR Launcher...", $"{readTotal / 1024 / 1024} МБ / {total / 1024 / 1024} МБ");
+                Log($"DOWNLOAD TRY attempt={attempt} url={url}");
+                SetProgress(0, "Подключение к серверу...", url.Contains("avok4dostudio.ru") ? "avok4dostudio.ru" : "github.com");
+                using var resp = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+                resp.EnsureSuccessStatusCode();
+                var total = resp.Content.Headers.ContentLength ?? -1;
+                await using var src = await resp.Content.ReadAsStreamAsync();
+                await using (var dst = File.Create(destPath))
+                {
+                    var buf = new byte[81920];
+                    long readTotal = 0;
+                    int read;
+                    while ((read = await src.ReadAsync(buf)) > 0)
+                    {
+                        await dst.WriteAsync(buf.AsMemory(0, read));
+                        readTotal += read;
+                        if (total > 0)
+                        {
+                            var pct = (int)(readTotal * 74 / total); // 0..74
+                            SetProgress(pct, "Скачивание CLR Launcher...", $"{readTotal / 1024 / 1024} МБ / {total / 1024 / 1024} МБ");
+                        }
+                        else
+                        {
+                            SetProgress(Math.Min(65, (int)(readTotal / 1024 / 1024)), "Скачивание CLR Launcher...", $"{readTotal / 1024 / 1024} МБ");
+                        }
+                    }
+                }
+
+                var size = new FileInfo(destPath).Length;
+                if (size < 1_000_000)
+                    throw new IOException($"Файл слишком мал ({size} байт), источник вернул неверный ответ: {url}");
+                Log($"DOWNLOAD OK url={url} bytes={size}");
+                return;
             }
-            else
+            catch (Exception ex)
             {
-                SetProgress(Math.Min(65, (int)(readTotal / 1024 / 1024)), "Скачивание CLR Launcher...", $"{readTotal / 1024 / 1024} МБ");
+                lastError = ex;
+                Log($"DOWNLOAD FAIL url={url}: {ex}");
+                try { if (File.Exists(destPath)) File.Delete(destPath); } catch { }
             }
         }
+
+        throw new IOException("Не удалось скачать CLR Launcher. Проверьте интернет и повторите попытку. " +
+                              "Если GitHub заблокирован, лаунчер должен скачиваться с avok4dostudio.ru — " +
+                              "попробуйте ещё раз или скачайте CLR.Launcher.exe вручную с сайта.", lastError);
     }
 
     private void TryCreateShortcut(string shortcutPath)
